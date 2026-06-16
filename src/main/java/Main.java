@@ -74,7 +74,6 @@ public class Main {
                     if(file.exists() && file.canExecute()){
                         found = true;
                         
-                        parts[0] = file.getAbsolutePath();
                         ProcessBuilder pb = new ProcessBuilder(parts);
                         //Run from the directory where the executable was found
                         pb.directory(new File(directory));
@@ -89,7 +88,7 @@ public class Main {
                     }
                 }
                 if(!found){
-                    System.out.println(input + ": command not found");
+                    System.out.println(command + ": command not found");
                 }
 
 
