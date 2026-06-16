@@ -73,18 +73,12 @@ public class Main {
                     File file = new File(directory,command);
                     if(file.exists() && file.canExecute()){
                         found = true;
-                        String[] execCommand = new String[parts.length];
                         
-                        // Firrst argument must be hte full executable path
-                        // execCommand[0] = file.getAbsolutePath();
                         parts[0] = file.getAbsolutePath();
-                        
-                        // copy remaining element
-                        for(int i =1; i<parts.length; i++){
-                            execCommand[i] = parts[i];
-                        }
-                        
                         ProcessBuilder pb = new ProcessBuilder(parts);
+                        //Run from the directory where the executable was found
+                        pb.directory(new File(directory));
+
                         // child process uses same terminal
                         pb.inheritIO();
                         Process process = pb.start();
