@@ -71,20 +71,20 @@ public class Main {
                 boolean found = false;
                 for(String directory : directories){
                     File file = new File(directory,command);
-                    parts[0] = file.getAbsolutePath();
                     if(file.exists() && file.canExecute()){
                         found = true;
                         String[] execCommand = new String[parts.length];
-
+                        
                         // Firrst argument must be hte full executable path
                         execCommand[0] = file.getAbsolutePath();
-
+                        
                         // copy remaining element
                         for(int i =1; i<parts.length; i++){
                             execCommand[i] = parts[i];
                         }
-
-                        ProcessBuilder pb = new ProcessBuilder(execCommand);
+                        
+                        parts[0] = file.getAbsolutePath();
+                        ProcessBuilder pb = new ProcessBuilder(parts);
                         // child process uses same terminal
                         pb.inheritIO();
                         Process process = pb.start();
