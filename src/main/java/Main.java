@@ -76,14 +76,14 @@ public class Main {
                         String[] execCommand = new String[parts.length];
                         
                         // Firrst argument must be hte full executable path
-                        execCommand[0] = file.getAbsolutePath();
+                        // execCommand[0] = file.getAbsolutePath();
+                        parts[0] = file.getAbsolutePath();
                         
                         // copy remaining element
                         for(int i =1; i<parts.length; i++){
                             execCommand[i] = parts[i];
                         }
                         
-                        parts[0] = file.getAbsolutePath();
                         ProcessBuilder pb = new ProcessBuilder(parts);
                         // child process uses same terminal
                         pb.inheritIO();
