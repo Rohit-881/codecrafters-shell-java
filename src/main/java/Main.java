@@ -71,6 +71,7 @@ public class Main {
                 boolean found = false;
                 for(String directory : directories){
                     File file = new File(directory,command);
+                    parts[0] = file.getAbsolutePath();
                     if(file.exists() && file.canExecute()){
                         found = true;
                         String[] execCommand = new String[parts.length];
