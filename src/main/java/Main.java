@@ -14,7 +14,7 @@ public class Main {
             System.out.print("$ ");
 
             String input = sc.nextLine();
-            String[] parts = input.split(" ");
+            String[] parts = input.trim().split("\\s+");
             String command = parts[0];
 
             // exit builtin
