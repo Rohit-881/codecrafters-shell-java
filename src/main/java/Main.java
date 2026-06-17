@@ -72,7 +72,7 @@ public class Main {
                 System.out.println(currentDirectory.toAbsolutePath());
             }
             // cd command
-            else if(command == "cd"){
+            else if(command.equals("cd")){
                 String target = parts[1];
                 Path newPath = Paths.get(target);
                 if(Files.isDirectory(newPath)){
