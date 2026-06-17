@@ -4,13 +4,16 @@ import java.util.Set;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.List;
 
 public class Main {
+  
     public static void main(String[] args) throws Exception {
         // TODO: Uncomment the code below to pass the first stage
         Scanner sc = new Scanner(System.in);
         Set<String> builtins = Set.of(
-            "echo", "exit", "type","pwd"
+            "echo", "exit", "type","pwd","cd"
         );
         Path currentDirectory = Paths.get(System.getProperty("user.dir"));
 
@@ -18,9 +21,12 @@ public class Main {
             System.out.print("$ ");
 
             String input = sc.nextLine();
-            String[] parts = input.trim().split("\\s+");
-            String command = parts[0];
-            String home = System.getenv("HOME");
+            List<String> tokens = parseCommand(input);
+            if(tokens.isEmpty()){
+                continue;
+            }
+            String command = tokens.get(0);
+            // String home = System.getenv("HOME");
 
             // exit builtin
             if (command.equals("exit")) {
@@ -28,12 +34,19 @@ public class Main {
             }
             // echo builtin
             else if (command.equals("echo")) {
-                System.out.println(input.substring(5));
-                continue;
+                StringBuilder output = new StringBuilder();
+                for(int i =1; i<tokens.size();i++){
+                    if(i>1){
+                        output.append(" ");
+                    }
+                    output.append(tokens.get(i));
+                }
+
+                System.out.println(output);
             } 
             // type builtin
             else if (command.equals("type")) {
-                String target = parts[1];
+                String target = tokens.get(1);
 
                 // check builtin first
                 if(builtins.contains(target)){
@@ -74,7 +87,7 @@ public class Main {
             }
             // cd command
             else if(command.equals("cd")){
-                String target = parts[1];
+                String target = tokens.get(1);
                 Path newPath;
 
                 if(target.equals("~")){
@@ -106,7 +119,7 @@ public class Main {
                     if(file.exists() && file.canExecute()){
                         found = true;
                         
-                        ProcessBuilder pb = new ProcessBuilder(parts);
+                        ProcessBuilder pb = new ProcessBuilder(tokens);
                         //Run from the directory where the executable was found
                         pb.directory(new File(directory));
 
@@ -126,5 +139,35 @@ public class Main {
 
             }
         }
+    }
+
+      public static List<String> parseCommand(String input){
+        List<String> tokens = new ArrayList<>();
+        StringBuilder current = new StringBuilder();
+
+        boolean inSingleQuotes = false;
+          for (int i = 0; i < input.length(); i++) {
+        char ch = input.charAt(i);
+
+        if (ch == '\'') {
+            inSingleQuotes = !inSingleQuotes;
+        }
+        else if (Character.isWhitespace(ch) && !inSingleQuotes) {
+            if (current.length() > 0) {
+                tokens.add(current.toString());
+                current.setLength(0);
+            }
+        }
+        else {
+            current.append(ch);
+        }
+    }
+
+    if (current.length() > 0) {
+        tokens.add(current.toString());
+    }
+
+    return tokens;
+
     }
 }
