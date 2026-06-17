@@ -20,6 +20,7 @@ public class Main {
             String input = sc.nextLine();
             String[] parts = input.trim().split("\\s+");
             String command = parts[0];
+            String home = System.getenv("HOME");
 
             // exit builtin
             if (command.equals("exit")) {
@@ -75,7 +76,11 @@ public class Main {
             else if(command.equals("cd")){
                 String target = parts[1];
                 Path newPath;
-                if(Paths.get(target).isAbsolute()){
+
+                if(target.equals("~")){
+                    newPath = Paths.get(System.getenv("HOME"));
+                }
+                else if(Paths.get(target).isAbsolute()){
                     newPath = Paths.get(target);
                 } else{
                     newPath = currentDirectory.resolve(target);
