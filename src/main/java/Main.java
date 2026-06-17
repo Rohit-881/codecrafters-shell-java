@@ -7,7 +7,7 @@ public class Main {
         // TODO: Uncomment the code below to pass the first stage
         Scanner sc = new Scanner(System.in);
         Set<String> builtins = Set.of(
-            "echo", "exit", "type"
+            "echo", "exit", "type","pwd"
         );
 
         while (true) {
@@ -62,6 +62,10 @@ public class Main {
                 // }
 
             } 
+            // pwd command
+            else if(command.equals("pwd")){
+                System.out.println(System.getProperty("user.dir"));
+            }
             // unknown command
             else {
                 // System.out.println(input + ": command not found");
