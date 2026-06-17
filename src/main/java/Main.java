@@ -74,7 +74,14 @@ public class Main {
             // cd command
             else if(command.equals("cd")){
                 String target = parts[1];
-                Path newPath = Paths.get(target);
+                Path newPath;
+                if(Paths.get(target).isAbsolute()){
+                    newPath = Paths.get(target);
+                } else{
+                    newPath = currentDirectory.resolve(target);
+                }
+                newPath = newPath.normalize();
+
                 if(Files.isDirectory(newPath)){
                     currentDirectory = newPath.toAbsolutePath().normalize();
                 } else {
