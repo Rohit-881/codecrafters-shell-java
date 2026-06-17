@@ -1,6 +1,9 @@
 import java.util.Scanner;
 import java.io.File;
 import java.util.Set;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.Files;
 
 public class Main {
     public static void main(String[] args) throws Exception {
@@ -9,6 +12,7 @@ public class Main {
         Set<String> builtins = Set.of(
             "echo", "exit", "type","pwd"
         );
+        Path currentDirectory = Paths.get(System.getProperty("user.dir"));
 
         while (true) {
             System.out.print("$ ");
@@ -41,6 +45,7 @@ public class Main {
                 String pathEnv = System.getenv("PATH");
                 String[] directories = pathEnv.split(File.pathSeparator);
                 boolean found = false;
+
                 for(String directory : directories){
                     File file = new File(directory,target);
                     if(file.exists() && file.canExecute()){
@@ -64,8 +69,19 @@ public class Main {
             } 
             // pwd command
             else if(command.equals("pwd")){
-                System.out.println(System.getProperty("user.dir"));
+                System.out.println(currentDirectory.toAbsolutePath());
             }
+            // cd command
+            else if(command == "cd"){
+                String target = parts[1];
+                Path newPath = Paths.get(target);
+                if(Files.isDirectory(newPath)){
+                    currentDirectory = newPath.toAbsolutePath().normalize();
+                } else {
+                    System.out.println("cd: " + target + ": No such file or directory");
+                }
+            }
+
             // unknown command
             else {
                 // System.out.println(input + ": command not found");
