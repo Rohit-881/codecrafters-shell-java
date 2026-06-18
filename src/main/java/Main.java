@@ -152,7 +152,7 @@ public class Main {
         char ch = input.charAt(i);
 
         if(escaped){
-            current.append(' ');
+            current.append(ch);
             escaped = false;
             continue;
         }
