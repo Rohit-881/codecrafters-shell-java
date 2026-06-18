@@ -121,7 +121,7 @@ public class Main {
                         
                         ProcessBuilder pb = new ProcessBuilder(tokens);
                         //Run from the directory where the executable was found
-                        pb.directory(new File(directory));
+                        pb.directory(currentDirectory.toFile());
 
                         // child process uses same terminal
                         pb.inheritIO();
@@ -146,13 +146,16 @@ public class Main {
         StringBuilder current = new StringBuilder();
 
         boolean inSingleQuotes = false;
+        boolean inDoubleQuotes = false;
           for (int i = 0; i < input.length(); i++) {
         char ch = input.charAt(i);
 
-        if (ch == '\'') {
+        if (ch == '\'' && !inDoubleQuotes) {
             inSingleQuotes = !inSingleQuotes;
+        } else if(ch == '"' && !inSingleQuotes){
+            inDoubleQuotes = !inDoubleQuotes;
         }
-        else if (Character.isWhitespace(ch) && !inSingleQuotes) {
+        else if (Character.isWhitespace(ch) && !inSingleQuotes && !inDoubleQuotes) {
             if (current.length() > 0) {
                 tokens.add(current.toString());
                 current.setLength(0);
