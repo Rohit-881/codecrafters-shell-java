@@ -148,8 +148,23 @@ public class Main {
         boolean inSingleQuotes = false;
         boolean inDoubleQuotes = false;
         boolean escaped = false;
-          for (int i = 0; i < input.length(); i++) {
+        for (int i = 0; i < input.length(); i++) {
         char ch = input.charAt(i);
+
+        // Handle \" and \\ inside double quotes
+        if(inDoubleQuotes && ch == '\\'){
+            if(i+1 < input.length()){
+                char next  = input.charAt(i+1);
+                
+                if(next == '"' || next == '\\'){
+                    current.append(next);
+                    i++;
+                    continue;
+                }
+            }
+        }
+
+
             // Handle escaped characters (\)
             if(escaped){
                 current.append(ch);
