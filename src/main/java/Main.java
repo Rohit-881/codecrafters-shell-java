@@ -158,6 +158,7 @@ public class Main {
         }
         if(ch == '\\' && !inSingleQuotes && !inDoubleQuotes){
             escaped = true;
+            continue;
         }
 
         if (ch == '\'' && !inDoubleQuotes) {
