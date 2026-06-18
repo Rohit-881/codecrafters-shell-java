@@ -150,22 +150,26 @@ public class Main {
         boolean escaped = false;
           for (int i = 0; i < input.length(); i++) {
         char ch = input.charAt(i);
-
-        if(escaped){
-            current.append(ch);
-            escaped = false;
-            continue;
-        }
-        if(ch == '\\' && !inSingleQuotes && !inDoubleQuotes){
-            escaped = true;
-            continue;
-        }
-
-        if (ch == '\'' && !inDoubleQuotes) {
-            inSingleQuotes = !inSingleQuotes;
-        } else if(ch == '"' && !inSingleQuotes){
-            inDoubleQuotes = !inDoubleQuotes;
-        }
+            // Handle escaped characters (\)
+            if(escaped){
+                current.append(ch);
+                escaped = false;
+                continue;
+            }
+            if(ch == '\\' && !inSingleQuotes && !inDoubleQuotes){
+                escaped = true;
+                continue;
+            }
+            
+            // Handle single quote parsing ('...')
+            if (ch == '\'' && !inDoubleQuotes) {
+                inSingleQuotes = !inSingleQuotes;
+            }
+            // Handle double quote parsing ("...")
+            else if(ch == '"' && !inSingleQuotes){
+                inDoubleQuotes = !inDoubleQuotes;
+            }
+            // Split tokens on whitespace outside quotes
         else if (Character.isWhitespace(ch) && !inSingleQuotes && !inDoubleQuotes) {
             if (current.length() > 0) {
                 tokens.add(current.toString());
