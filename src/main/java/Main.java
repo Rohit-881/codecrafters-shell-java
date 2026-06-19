@@ -266,8 +266,8 @@ public class Main {
                         // wait until process finishes
                         process.waitFor();
                     }
+                    break;
                 }
-                break;
                 }
                 if (!found) {
                     System.out.println(command + ": command not found");
