@@ -14,7 +14,7 @@ public class Main {
         // TODO: Uncomment the code below to pass the first stage
         Scanner sc = new Scanner(System.in);
         Set<String> builtins = Set.of(
-                "echo", "exit", "type", "pwd", "cd");
+                "echo", "exit", "type", "pwd", "cd","jobs");
         Path currentDirectory = Paths.get(System.getProperty("user.dir"));
 
         while (true) {
@@ -50,37 +50,41 @@ public class Main {
                     break;
                 }
 
-               if (token.equals("2>")) {
-    stderrFile = tokens.get(i + 1);
-    appendStderr = false;
+                if (token.equals("2>")) {
+                    stderrFile = tokens.get(i + 1);
+                    appendStderr = false;
 
-    tokens = new ArrayList<>(tokens.subList(0, i));
-    break;
-}
+                    tokens = new ArrayList<>(tokens.subList(0, i));
+                    break;
+                }
 
-if (token.equals("2>>")) {
-    stderrFile = tokens.get(i + 1);
-    appendStderr = true;
+                if (token.equals("2>>")) {
+                    stderrFile = tokens.get(i + 1);
+                    appendStderr = true;
 
-    tokens = new ArrayList<>(tokens.subList(0, i));
-    break;
-}
+                    tokens = new ArrayList<>(tokens.subList(0, i));
+                    break;
+                }
             }
 
             if (tokens.isEmpty()) {
                 continue;
             }
-          if (stderrFile != null && !appendStderr) {
-    Files.writeString(
-        currentDirectory.resolve(stderrFile),
-        "");
-}
+            if (stderrFile != null && !appendStderr) {
+                Files.writeString(
+                        currentDirectory.resolve(stderrFile),
+                        "");
+            }
             String command = tokens.get(0);
             // String home = System.getenv("HOME");
 
             // exit builtin
             if (command.equals("exit")) {
                 break;
+            }
+            //jobs
+            else if(command.equals("jobs")){
+                
             }
             // echo builtin
             else if (command.equals("echo")) {
@@ -231,19 +235,17 @@ if (token.equals("2>>")) {
                             }
                         }
 
-                     if (stderrFile != null) {
+                        if (stderrFile != null) {
 
-    File errFile =
-        currentDirectory.resolve(stderrFile).toFile();
+                            File errFile = currentDirectory.resolve(stderrFile).toFile();
 
-    if (appendStderr) {
-        pb.redirectError(
-            ProcessBuilder.Redirect.appendTo(errFile)
-        );
-    } else {
-        pb.redirectError(errFile);
-    }
-}
+                            if (appendStderr) {
+                                pb.redirectError(
+                                        ProcessBuilder.Redirect.appendTo(errFile));
+                            } else {
+                                pb.redirectError(errFile);
+                            }
+                        }
                         // child process uses same terminal
                         Process process = pb.start();
                         if (stdoutFile == null) {
