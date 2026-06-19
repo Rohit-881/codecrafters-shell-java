@@ -251,23 +251,33 @@ public class Main {
                                 pb.redirectError(errFile);
                             }
                         }
+                        if (background) {
+
+                            if (stdoutFile == null) {
+                                pb.redirectOutput(ProcessBuilder.Redirect.INHERIT);
+                            }
+
+                            if (stderrFile == null) {
+                                pb.redirectError(ProcessBuilder.Redirect.INHERIT);
+                            }
+                        }
                         // child process uses same terminal
                         Process process = pb.start();
                         if (background) {
                             System.out.println("[1] " + process.pid());
                         } else {
                             if (stdoutFile == null) {
-                            process.getInputStream().transferTo(System.out);
-                        }
+                                process.getInputStream().transferTo(System.out);
+                            }
 
-                        if (stderrFile == null) {
-                            process.getErrorStream().transferTo(System.err);
+                            if (stderrFile == null) {
+                                process.getErrorStream().transferTo(System.err);
+                            }
+                            // wait until process finishes
+                            process.waitFor();
                         }
-                        // wait until process finishes
-                        process.waitFor();
+                        break;
                     }
-                    break;
-                }
                 }
                 if (!found) {
                     System.out.println(command + ": command not found");
