@@ -26,6 +26,7 @@ public class Main {
             String stdoutFile = null;
             String stderrFile = null;
             boolean appendStdout = false;
+            boolean appendStderr = false;
             for (int i = 0; i < tokens.size(); i++) {
                 String token = tokens.get(i);
 
@@ -49,22 +50,31 @@ public class Main {
                     break;
                 }
 
-                if (token.equals("2>")) {
-                    stderrFile = tokens.get(i + 1);
+               if (token.equals("2>")) {
+    stderrFile = tokens.get(i + 1);
+    appendStderr = false;
 
-                    tokens = new ArrayList<>(tokens.subList(0, i));
-                    break;
-                }
+    tokens = new ArrayList<>(tokens.subList(0, i));
+    break;
+}
+
+if (token.equals("2>>")) {
+    stderrFile = tokens.get(i + 1);
+    appendStderr = true;
+
+    tokens = new ArrayList<>(tokens.subList(0, i));
+    break;
+}
             }
 
             if (tokens.isEmpty()) {
                 continue;
             }
-            if (stderrFile != null) {
-                Files.writeString(
-                        currentDirectory.resolve(stderrFile),
-                        "");
-            }
+          if (stderrFile != null && !appendStderr) {
+    Files.writeString(
+        currentDirectory.resolve(stderrFile),
+        "");
+}
             String command = tokens.get(0);
             // String home = System.getenv("HOME");
 
@@ -221,11 +231,19 @@ public class Main {
                             }
                         }
 
-                        if (stderrFile != null) {
-                            pb.redirectError(
-                                    currentDirectory.resolve(stderrFile).toFile());
-                        }
+                     if (stderrFile != null) {
 
+    File errFile =
+        currentDirectory.resolve(stderrFile).toFile();
+
+    if (appendStderr) {
+        pb.redirectError(
+            ProcessBuilder.Redirect.appendTo(errFile)
+        );
+    } else {
+        pb.redirectError(errFile);
+    }
+}
                         // child process uses same terminal
                         Process process = pb.start();
                         if (stdoutFile == null) {
