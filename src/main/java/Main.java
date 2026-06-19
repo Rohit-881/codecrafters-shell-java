@@ -255,13 +255,14 @@ public class Main {
                         Process process = pb.start();
                         if (background) {
                             System.out.println("[1] " + process.pid());
-                        } else if (stdoutFile == null) {
+                        } else {if (stdoutFile == null) {
                             process.getInputStream().transferTo(System.out);
                         }
 
                         if (stderrFile == null) {
                             process.getErrorStream().transferTo(System.err);
                         }
+                    }
 
                         // wait until process finishes
                         process.waitFor();
