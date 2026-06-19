@@ -22,15 +22,24 @@ public class Main {
             String input = sc.nextLine();
             List<String> tokens = parseCommand(input);
 
-            String redirectFile = null;
-
+            String stdoutFile = null;
+            String stderrFile = null;
             for (int i = 0; i < tokens.size(); i++) {
                 String token = tokens.get(i);
 
-                if ((token.equals(">") || token.equals("1>"))
-                        && i + 1 < tokens.size()) {
+                if (i + 1 >= tokens.size()) {
+                    continue;
+                }
 
-                    redirectFile = tokens.get(i + 1);
+                if (token.equals(">") || token.equals("1>")) {
+                    stdoutFile = tokens.get(i + 1);
+
+                    tokens = new ArrayList<>(tokens.subList(0, i));
+                    break;
+                }
+
+                if (token.equals("2>")) {
+                    stderrFile = tokens.get(i + 1);
 
                     tokens = new ArrayList<>(tokens.subList(0, i));
                     break;
@@ -57,9 +66,9 @@ public class Main {
                     output.append(tokens.get(i));
                 }
 
-                if (redirectFile != null) {
+                if (stdoutFile != null) {
                     Files.writeString(
-                            currentDirectory.resolve(redirectFile),
+                            currentDirectory.resolve(stdoutFile),
                             output.toString() + System.lineSeparator());
                 } else {
                     System.out.println(output);
@@ -96,30 +105,22 @@ public class Main {
                     }
                 }
 
-                if (redirectFile != null) {
+                if (stdoutFile != null) {
                     Files.writeString(
-                            currentDirectory.resolve(redirectFile),
+                            currentDirectory.resolve(stdoutFile),
                             result + System.lineSeparator());
                 } else {
                     System.out.println(result);
                 }
             }
 
-            // if (target.equals("echo") ||
-            // target.equals("exit") ||
-            // target.equals("type")) {
-            // System.out.println(target + " is a shell builtin");
-            // } else {
-            // System.out.println(target + ": not found");
-            // }
-
             // pwd command
             else if (command.equals("pwd")) {
                 String output = currentDirectory.toAbsolutePath().toString();
 
-                if (redirectFile != null) {
+                if (stdoutFile != null) {
                     Files.writeString(
-                            currentDirectory.resolve(redirectFile),
+                            currentDirectory.resolve(stdoutFile),
                             output + System.lineSeparator());
                 } else {
                     System.out.println(output);
@@ -162,19 +163,25 @@ public class Main {
                         // Run from the directory where the executable was found
                         pb.directory(currentDirectory.toFile());
 
-                        if (redirectFile != null) {
+                        if (stdoutFile != null) {
                             pb.redirectOutput(
-                                    currentDirectory.resolve(redirectFile).toFile());
+                                    currentDirectory.resolve(stdoutFile).toFile());
+                        }
+
+                        if (stderrFile != null) {
+                            pb.redirectError(
+                                    currentDirectory.resolve(stderrFile).toFile());
                         }
 
                         // child process uses same terminal
                         Process process = pb.start();
-
-                        if (redirectFile == null) {
+                        if (stdoutFile == null) {
                             process.getInputStream().transferTo(System.out);
                         }
 
-                        process.getErrorStream().transferTo(System.err);
+                        if (stderrFile == null) {
+                            process.getErrorStream().transferTo(System.err);
+                        }
 
                         // wait until process finishes
                         process.waitFor();
