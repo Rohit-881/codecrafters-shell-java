@@ -14,7 +14,7 @@ public class Main {
         // TODO: Uncomment the code below to pass the first stage
         Scanner sc = new Scanner(System.in);
         Set<String> builtins = Set.of(
-                "echo", "exit", "type", "pwd", "cd","jobs");
+                "echo", "exit", "type", "pwd", "cd", "jobs");
         Path currentDirectory = Paths.get(System.getProperty("user.dir"));
 
         while (true) {
@@ -23,6 +23,11 @@ public class Main {
             String input = sc.nextLine();
             List<String> tokens = parseCommand(input);
 
+            boolean background = false;
+            if (!tokens.isEmpty() && tokens.get(tokens.size() - 1).equals("&")) {
+                background = true;
+                tokens.remove(tokens.size() - 1);
+            }
             String stdoutFile = null;
             String stderrFile = null;
             boolean appendStdout = false;
@@ -82,9 +87,9 @@ public class Main {
             if (command.equals("exit")) {
                 break;
             }
-            //jobs
-            else if(command.equals("jobs")){
-                
+            // jobs
+            else if (command.equals("jobs")) {
+
             }
             // echo builtin
             else if (command.equals("echo")) {
@@ -248,7 +253,9 @@ public class Main {
                         }
                         // child process uses same terminal
                         Process process = pb.start();
-                        if (stdoutFile == null) {
+                        if (background) {
+                            System.out.println("[1] " + process.pid());
+                        } else if (stdoutFile == null) {
                             process.getInputStream().transferTo(System.out);
                         }
 
