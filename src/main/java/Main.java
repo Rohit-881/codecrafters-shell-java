@@ -49,6 +49,11 @@ public class Main {
             if (tokens.isEmpty()) {
                 continue;
             }
+            if (stderrFile != null) {
+                Files.writeString(
+                        currentDirectory.resolve(stderrFile),
+                        "");
+            }
             String command = tokens.get(0);
             // String home = System.getenv("HOME");
 
