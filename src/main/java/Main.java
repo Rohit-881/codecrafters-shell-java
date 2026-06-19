@@ -6,6 +6,7 @@ import java.nio.file.Paths;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
+import java.nio.file.StandardOpenOption;
 
 public class Main {
 
@@ -24,6 +25,7 @@ public class Main {
 
             String stdoutFile = null;
             String stderrFile = null;
+            boolean appendStdout = false;
             for (int i = 0; i < tokens.size(); i++) {
                 String token = tokens.get(i);
 
@@ -33,6 +35,15 @@ public class Main {
 
                 if (token.equals(">") || token.equals("1>")) {
                     stdoutFile = tokens.get(i + 1);
+                    appendStdout = false;
+
+                    tokens = new ArrayList<>(tokens.subList(0, i));
+                    break;
+                }
+
+                if (token.equals(">>") || token.equals("1>>")) {
+                    stdoutFile = tokens.get(i + 1);
+                    appendStdout = true;
 
                     tokens = new ArrayList<>(tokens.subList(0, i));
                     break;
@@ -72,9 +83,19 @@ public class Main {
                 }
 
                 if (stdoutFile != null) {
-                    Files.writeString(
-                            currentDirectory.resolve(stdoutFile),
-                            output.toString() + System.lineSeparator());
+
+                    if (appendStdout) {
+                        Files.writeString(
+                                currentDirectory.resolve(stdoutFile),
+                                output.toString() + System.lineSeparator(),
+                                java.nio.file.StandardOpenOption.CREATE,
+                                java.nio.file.StandardOpenOption.APPEND);
+                    } else {
+                        Files.writeString(
+                                currentDirectory.resolve(stdoutFile),
+                                output.toString() + System.lineSeparator());
+                    }
+
                 } else {
                     System.out.println(output);
                 }
@@ -111,9 +132,19 @@ public class Main {
                 }
 
                 if (stdoutFile != null) {
-                    Files.writeString(
-                            currentDirectory.resolve(stdoutFile),
-                            result + System.lineSeparator());
+
+                    if (appendStdout) {
+                        Files.writeString(
+                                currentDirectory.resolve(stdoutFile),
+                                result + System.lineSeparator(),
+                                java.nio.file.StandardOpenOption.CREATE,
+                                java.nio.file.StandardOpenOption.APPEND);
+                    } else {
+                        Files.writeString(
+                                currentDirectory.resolve(stdoutFile),
+                                result + System.lineSeparator());
+                    }
+
                 } else {
                     System.out.println(result);
                 }
@@ -124,9 +155,19 @@ public class Main {
                 String output = currentDirectory.toAbsolutePath().toString();
 
                 if (stdoutFile != null) {
-                    Files.writeString(
-                            currentDirectory.resolve(stdoutFile),
-                            output + System.lineSeparator());
+
+                    if (appendStdout) {
+                        Files.writeString(
+                                currentDirectory.resolve(stdoutFile),
+                                output + System.lineSeparator(),
+                                java.nio.file.StandardOpenOption.CREATE,
+                                java.nio.file.StandardOpenOption.APPEND);
+                    } else {
+                        Files.writeString(
+                                currentDirectory.resolve(stdoutFile),
+                                output + System.lineSeparator());
+                    }
+
                 } else {
                     System.out.println(output);
                 }
@@ -169,8 +210,15 @@ public class Main {
                         pb.directory(currentDirectory.toFile());
 
                         if (stdoutFile != null) {
-                            pb.redirectOutput(
-                                    currentDirectory.resolve(stdoutFile).toFile());
+
+                            File outFile = currentDirectory.resolve(stdoutFile).toFile();
+
+                            if (appendStdout) {
+                                pb.redirectOutput(
+                                        ProcessBuilder.Redirect.appendTo(outFile));
+                            } else {
+                                pb.redirectOutput(outFile);
+                            }
                         }
 
                         if (stderrFile != null) {
