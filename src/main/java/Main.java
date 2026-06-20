@@ -406,39 +406,72 @@ public class Main {
             }
         }
     }
+
     public static void executePipeline(
-        String input,
-        Path currentDirectory) throws Exception {
+            String input,
+            Path currentDirectory) throws Exception {
 
-    String[] parts = input.split("\\|", 2);
+        String[] parts = input.split("\\|", 2);
 
-    String leftCommand = parts[0].trim();
-    String rightCommand = parts[1].trim();
+        String leftCommand = parts[0].trim();
+        String rightCommand = parts[1].trim();
 
-    List<String> leftTokens = parseCommand(leftCommand);
-    List<String> rightTokens = parseCommand(rightCommand);
+        List<String> leftTokens = parseCommand(leftCommand);
+        List<String> rightTokens = parseCommand(rightCommand);
 
-    ProcessBuilder pb1 = new ProcessBuilder(leftTokens);
-    ProcessBuilder pb2 = new ProcessBuilder(rightTokens);
+        ProcessBuilder pb1 = new ProcessBuilder(leftTokens);
+        ProcessBuilder pb2 = new ProcessBuilder(rightTokens);
 
-    pb1.directory(currentDirectory.toFile());
-    pb2.directory(currentDirectory.toFile());
+        pb1.directory(currentDirectory.toFile());
+        pb2.directory(currentDirectory.toFile());
 
-    List<ProcessBuilder> builders = List.of(pb1, pb2);
+        List<ProcessBuilder> builders = List.of(pb1, pb2);
 
-    List<Process> processes =
-            ProcessBuilder.startPipeline(builders);
+        List<Process> processes = ProcessBuilder.startPipeline(builders);
 
-    Process lastProcess =
-            processes.get(processes.size() - 1);
+        Process lastProcess = processes.get(processes.size() - 1);
 
-    lastProcess.getInputStream().transferTo(System.out);
+        lastProcess.getInputStream().transferTo(System.out);
 
-    lastProcess.getErrorStream().transferTo(System.err);
+        lastProcess.getErrorStream().transferTo(System.err);
 
-    for (Process p : processes) {
-        p.waitFor();
+        for (Process p : processes) {
+            p.waitFor();
+        }
     }
+
+    public static String executeBuiltinForPipeline(
+        List<String> tokens,
+        Set<String> builtins) {
+
+    String command = tokens.get(0);
+
+    if(command.equals("echo")) {
+
+        StringBuilder sb = new StringBuilder();
+
+        for(int i = 1; i < tokens.size(); i++) {
+            if(i > 1) sb.append(" ");
+            sb.append(tokens.get(i));
+        }
+
+        return sb.toString() + System.lineSeparator();
+    }
+
+    if(command.equals("type")) {
+
+        String target = tokens.get(1);
+
+        if(builtins.contains(target)) {
+            return target + " is a shell builtin"
+                    + System.lineSeparator();
+        }
+
+        return target + ": not found"
+                + System.lineSeparator();
+    }
+
+    return "";
 }
 
     public static List<String> parseCommand(String input) {
