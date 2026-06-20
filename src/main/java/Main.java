@@ -23,42 +23,40 @@ public class Main {
 
     public static void reapJobs(List<Job> jobs) {
 
-    List<Job> finishedJobs = new ArrayList<>();
+        List<Job> finishedJobs = new ArrayList<>();
 
-    for(int i = 0; i < jobs.size(); i++) {
+        for (int i = 0; i < jobs.size(); i++) {
 
-        Job job = jobs.get(i);
+            Job job = jobs.get(i);
 
-        String marker = " ";
+            String marker = " ";
 
-        if(i == jobs.size() - 1) {
-            marker = "+";
-        }
-        else if(i == jobs.size() - 2) {
-            marker = "-";
-        }
-
-        if(!job.process.isAlive()) {
-
-            String cmd = job.command;
-
-            if(cmd.endsWith(" &")) {
-                cmd = cmd.substring(0, cmd.length() - 2);
+            if (i == jobs.size() - 1) {
+                marker = "+";
+            } else if (i == jobs.size() - 2) {
+                marker = "-";
             }
 
-            System.out.printf(
-                "[%d]%s  Done                    %s%n",
-                job.jobNumber,
-                marker,
-                cmd
-            );
+            if (!job.process.isAlive()) {
 
-            finishedJobs.add(job);
+                String cmd = job.command;
+
+                if (cmd.endsWith(" &")) {
+                    cmd = cmd.substring(0, cmd.length() - 2);
+                }
+
+                System.out.printf(
+                        "[%d]%s  Done                    %s%n",
+                        job.jobNumber,
+                        marker,
+                        cmd);
+
+                finishedJobs.add(job);
+            }
         }
-    }
 
-    jobs.removeAll(finishedJobs);
-}
+        jobs.removeAll(finishedJobs);
+    }
 
     public static void main(String[] args) throws Exception {
         // TODO: Uncomment the code below to pass the first stage
@@ -70,8 +68,8 @@ public class Main {
         int nextJobNumber = 1;
 
         while (true) {
-            System.out.print("$ ");
             reapJobs(jobs);
+            System.out.print("$ ");
             String input = sc.nextLine();
             List<String> tokens = parseCommand(input);
 
@@ -141,8 +139,8 @@ public class Main {
             }
             // jobs
             else if (command.equals("jobs")) {
+
                 reapJobs(jobs);
-                List<Job> finishedJobs = new ArrayList<>();
 
                 for (int i = 0; i < jobs.size(); i++) {
 
@@ -156,33 +154,12 @@ public class Main {
                         marker = "-";
                     }
 
-                    if (job.process.isAlive()) {
-
-                        System.out.printf(
-                                "[%d]%s  Running                 %s%n",
-                                job.jobNumber,
-                                marker,
-                                job.command);
-
-                    } else {
-
-                        String cmd = job.command;
-
-                        if (cmd.endsWith(" &")) {
-                            cmd = cmd.substring(0, cmd.length() - 2);
-                        }
-
-                        System.out.printf(
-                                "[%d]%s  Done                    %s%n",
-                                job.jobNumber,
-                                marker,
-                                cmd);
-
-                        finishedJobs.add(job);
-                    }
+                    System.out.printf(
+                            "[%d]%s  Running                 %s%n",
+                            job.jobNumber,
+                            marker,
+                            job.command);
                 }
-
-                jobs.removeAll(finishedJobs);
             }
             // echo builtin
             else if (command.equals("echo")) {
