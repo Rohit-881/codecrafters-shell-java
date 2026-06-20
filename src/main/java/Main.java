@@ -11,15 +11,13 @@ import java.nio.file.StandardOpenOption;
 public class Main {
     static class Job {
         int jobNumber;
-        long pid;
+        Process process;
         String command;
-        String status;
 
-        Job(int jobNumber, long pid, String command, String status) {
+        Job(int jobNumber, Process process, String command) {
             this.jobNumber = jobNumber;
-            this.pid = pid;
+            this.process = process;
             this.command = command;
-            this.status = status;
         }
     }
 
@@ -104,27 +102,48 @@ public class Main {
             }
             // jobs
             else if (command.equals("jobs")) {
+
+                List<Job> finishedJobs = new ArrayList<>();
+
                 for (int i = 0; i < jobs.size(); i++) {
 
-    Job job = jobs.get(i);
+                    Job job = jobs.get(i);
 
-    String marker = " ";
+                    String marker = " ";
 
-    if (i == jobs.size() - 1) {
-        marker = "+";
-    } else if (i == jobs.size() - 2) {
-        marker = "-";
-    }
+                    if (i == jobs.size() - 1) {
+                        marker = "+";
+                    } else if (i == jobs.size() - 2) {
+                        marker = "-";
+                    }
 
-    System.out.printf(
-        "[%d]%s  %-24s%s%n",
-        job.jobNumber,
-        marker,
-        job.status,
-        job.command
-    );
-}
+                    if (job.process.isAlive()) {
 
+                        System.out.printf(
+                                "[%d]%s  Running                 %s%n",
+                                job.jobNumber,
+                                marker,
+                                job.command);
+
+                    } else {
+
+                        String cmd = job.command;
+
+                        if (cmd.endsWith(" &")) {
+                            cmd = cmd.substring(0, cmd.length() - 2);
+                        }
+
+                        System.out.printf(
+                                "[%d]%s  Done                    %s%n",
+                                job.jobNumber,
+                                marker,
+                                cmd);
+
+                        finishedJobs.add(job);
+                    }
+                }
+
+                jobs.removeAll(finishedJobs);
             }
             // echo builtin
             else if (command.equals("echo")) {
@@ -304,9 +323,9 @@ public class Main {
                             jobs.add(
                                     new Job(
                                             nextJobNumber,
-                                            process.pid(),
-                                            input,
-                                            "Running"));
+                                            process,
+                                            input));
+                            ;
 
                             System.out.println("[" + nextJobNumber + "] " + process.pid());
 
