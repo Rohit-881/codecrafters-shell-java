@@ -407,39 +407,96 @@ public class Main {
         }
     }
 
-    public static void executePipeline(
+public static void executePipeline(
         String input,
         Path currentDirectory,
         Set<String> builtins) throws Exception {
 
-        String[] parts = input.split("\\|", 2);
+    String[] parts = input.split("\\|", 2);
 
-        String leftCommand = parts[0].trim();
-        String rightCommand = parts[1].trim();
+    List<String> leftTokens =
+            parseCommand(parts[0].trim());
 
-        List<String> leftTokens = parseCommand(leftCommand);
-        List<String> rightTokens = parseCommand(rightCommand);
+    List<String> rightTokens =
+            parseCommand(parts[1].trim());
 
-        ProcessBuilder pb1 = new ProcessBuilder(leftTokens);
-        ProcessBuilder pb2 = new ProcessBuilder(rightTokens);
+    boolean leftBuiltin =
+            builtins.contains(leftTokens.get(0));
 
-        pb1.directory(currentDirectory.toFile());
-        pb2.directory(currentDirectory.toFile());
+    boolean rightBuiltin =
+            builtins.contains(rightTokens.get(0));
 
-        List<ProcessBuilder> builders = List.of(pb1, pb2);
+    // Builtin -> External
+    if (leftBuiltin && !rightBuiltin) {
 
-        List<Process> processes = ProcessBuilder.startPipeline(builders);
+        String output =
+                executeBuiltinForPipeline(
+                        leftTokens,
+                        builtins);
 
-        Process lastProcess = processes.get(processes.size() - 1);
+        ProcessBuilder pb =
+                new ProcessBuilder(rightTokens);
 
-        lastProcess.getInputStream().transferTo(System.out);
+        pb.directory(currentDirectory.toFile());
 
-        lastProcess.getErrorStream().transferTo(System.err);
+        Process process = pb.start();
 
-        for (Process p : processes) {
-            p.waitFor();
-        }
+        process.getOutputStream()
+                .write(output.getBytes());
+
+        process.getOutputStream().close();
+
+        process.getInputStream()
+                .transferTo(System.out);
+
+        process.getErrorStream()
+                .transferTo(System.err);
+
+        process.waitFor();
+
+        return;
     }
+
+    // External -> Builtin
+    if (!leftBuiltin && rightBuiltin) {
+
+        String output =
+                executeBuiltinForPipeline(
+                        rightTokens,
+                        builtins);
+
+        System.out.print(output);
+
+        return;
+    }
+
+    // External -> External
+    ProcessBuilder pb1 =
+            new ProcessBuilder(leftTokens);
+
+    ProcessBuilder pb2 =
+            new ProcessBuilder(rightTokens);
+
+    pb1.directory(currentDirectory.toFile());
+    pb2.directory(currentDirectory.toFile());
+
+    List<Process> processes =
+            ProcessBuilder.startPipeline(
+                    List.of(pb1, pb2));
+
+    Process last =
+            processes.get(processes.size() - 1);
+
+    last.getInputStream()
+            .transferTo(System.out);
+
+    last.getErrorStream()
+            .transferTo(System.err);
+
+    for (Process p : processes) {
+        p.waitFor();
+    }
+}
 
     public static String executeBuiltinForPipeline(
         List<String> tokens,
