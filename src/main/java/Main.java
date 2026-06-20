@@ -21,6 +21,45 @@ public class Main {
         }
     }
 
+    public static void reapJobs(List<Job> jobs) {
+
+    List<Job> finishedJobs = new ArrayList<>();
+
+    for(int i = 0; i < jobs.size(); i++) {
+
+        Job job = jobs.get(i);
+
+        String marker = " ";
+
+        if(i == jobs.size() - 1) {
+            marker = "+";
+        }
+        else if(i == jobs.size() - 2) {
+            marker = "-";
+        }
+
+        if(!job.process.isAlive()) {
+
+            String cmd = job.command;
+
+            if(cmd.endsWith(" &")) {
+                cmd = cmd.substring(0, cmd.length() - 2);
+            }
+
+            System.out.printf(
+                "[%d]%s  Done                    %s%n",
+                job.jobNumber,
+                marker,
+                cmd
+            );
+
+            finishedJobs.add(job);
+        }
+    }
+
+    jobs.removeAll(finishedJobs);
+}
+
     public static void main(String[] args) throws Exception {
         // TODO: Uncomment the code below to pass the first stage
         Scanner sc = new Scanner(System.in);
@@ -32,7 +71,7 @@ public class Main {
 
         while (true) {
             System.out.print("$ ");
-
+            reapJobs(jobs);
             String input = sc.nextLine();
             List<String> tokens = parseCommand(input);
 
@@ -102,7 +141,7 @@ public class Main {
             }
             // jobs
             else if (command.equals("jobs")) {
-
+                reapJobs(jobs);
                 List<Job> finishedJobs = new ArrayList<>();
 
                 for (int i = 0; i < jobs.size(); i++) {
