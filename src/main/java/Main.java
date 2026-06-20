@@ -85,10 +85,10 @@ public class Main {
             reapJobs(jobs);
             System.out.print("$ ");
             String input = sc.nextLine();
-            if (input.contains("|")) {
-                executePipeline(input, currentDirectory);
-                continue;
-            }
+           if (input.contains("|")) {
+    executePipeline(input, currentDirectory, builtins);
+    continue;
+}
             List<String> tokens = parseCommand(input);
 
             boolean background = false;
@@ -408,8 +408,9 @@ public class Main {
     }
 
     public static void executePipeline(
-            String input,
-            Path currentDirectory) throws Exception {
+        String input,
+        Path currentDirectory,
+        Set<String> builtins) throws Exception {
 
         String[] parts = input.split("\\|", 2);
 
