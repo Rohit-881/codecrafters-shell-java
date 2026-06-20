@@ -85,6 +85,10 @@ public class Main {
             reapJobs(jobs);
             System.out.print("$ ");
             String input = sc.nextLine();
+            if (input.contains("|")) {
+                executePipeline(input, currentDirectory);
+                continue;
+            }
             List<String> tokens = parseCommand(input);
 
             boolean background = false;
@@ -402,6 +406,40 @@ public class Main {
             }
         }
     }
+    public static void executePipeline(
+        String input,
+        Path currentDirectory) throws Exception {
+
+    String[] parts = input.split("\\|", 2);
+
+    String leftCommand = parts[0].trim();
+    String rightCommand = parts[1].trim();
+
+    List<String> leftTokens = parseCommand(leftCommand);
+    List<String> rightTokens = parseCommand(rightCommand);
+
+    ProcessBuilder pb1 = new ProcessBuilder(leftTokens);
+    ProcessBuilder pb2 = new ProcessBuilder(rightTokens);
+
+    pb1.directory(currentDirectory.toFile());
+    pb2.directory(currentDirectory.toFile());
+
+    List<ProcessBuilder> builders = List.of(pb1, pb2);
+
+    List<Process> processes =
+            ProcessBuilder.startPipeline(builders);
+
+    Process lastProcess =
+            processes.get(processes.size() - 1);
+
+    lastProcess.getInputStream().transferTo(System.out);
+
+    lastProcess.getErrorStream().transferTo(System.err);
+
+    for (Process p : processes) {
+        p.waitFor();
+    }
+}
 
     public static List<String> parseCommand(String input) {
         List<String> tokens = new ArrayList<>();
